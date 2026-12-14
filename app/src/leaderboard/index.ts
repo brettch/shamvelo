@@ -12,7 +12,7 @@ import { createAthleteSummaryPersist } from '../db/athlete-summary.js';
 import { createAthletePersist } from '../db/athlete.js';
 import { createLeaderboardPersist } from '../db/leaderboard.js';
 import { SlimActivity, SlimAthlete } from '../strava.js';
-import { ActivityType } from '../strava/index.js';
+import { isRealRide, isVirtualRide, isAnyRide } from './activity-inclusion.js';
 
 const firestore = createFirestore();
 const activityPersist = createActivityPersist(firestore);
@@ -30,17 +30,17 @@ export const leaderboardConfigs: LeaderboardConfig[] = [
   {
     code: 'reality',
     name: 'Keeping It Real',
-    isActivityIncluded: activity => activity.type === ActivityType.Ride,
+    isActivityIncluded: isRealRide,
   },
   {
     code: 'virtual',
     name: 'Virtual Insanity',
-    isActivityIncluded: activity => activity.type === ActivityType.VirtualRide,
+    isActivityIncluded: isVirtualRide,
   },
   {
     code: 'all',
     name: 'It All Counts',
-    isActivityIncluded: activity => activity.type === ActivityType.Ride || activity.type === ActivityType.VirtualRide,
+    isActivityIncluded: isAnyRide,
   },
 ];
 

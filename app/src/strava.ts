@@ -37,10 +37,13 @@ export interface SlimActivity extends SlimActivityPicked {
   athlete: {
     id: number,
   },
+  // Strava's "recorded on an indoor trainer" flag. Optional because activities
+  // stored before this field existed won't have it.
+  trainer?: boolean;
   refreshBatchId?: string;
 }
 
-function pickActivityFields(activity: SummaryActivity): SlimActivity {
+export function pickActivityFields(activity: SummaryActivity): SlimActivity {
   function missingField<T>(fieldName: string): T {
     throw new Error(`Activity ${activity.id} is missing field ${fieldName}`);
   }
@@ -56,6 +59,7 @@ function pickActivityFields(activity: SummaryActivity): SlimActivity {
     startDate: activity.startDate || missingField('startDate'),
     totalElevationGain: activity.totalElevationGain || 0,
     type: activity.type || missingField('type'),
+    trainer: activity.trainer ?? false,
   }
 }
 
