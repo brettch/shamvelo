@@ -6,7 +6,10 @@ export function isRealRide(activity: SlimActivity): boolean {
 }
 
 export function isVirtualRide(activity: SlimActivity): boolean {
-  return activity.type === ActivityType.VirtualRide || activity.trainer === true;
+  // The trainer flag reclassifies a ride as virtual; it doesn't make
+  // non-ride activities (WeightTraining, Workout, ...) virtual.
+  return activity.type === ActivityType.VirtualRide ||
+    (activity.type === ActivityType.Ride && activity.trainer === true);
 }
 
 export function isAnyRide(activity: SlimActivity): boolean {

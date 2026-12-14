@@ -32,6 +32,13 @@ describe('isVirtualRide', () => {
   test('excludes rides without the trainer field (legacy activities)', () => {
     expect(isVirtualRide(activity({ trainer: undefined }))).toBe(false);
   });
+
+  test('excludes non-ride activities even when flagged as trainer', () => {
+    // The trainer flag reclassifies rides as virtual; it must not pull gym
+    // sessions (WeightTraining, Workout, ...) onto the cycling leaderboards.
+    expect(isVirtualRide(activity({ type: 'WeightTraining', trainer: true }))).toBe(false);
+    expect(isVirtualRide(activity({ type: 'Workout', trainer: true }))).toBe(false);
+  });
 });
 
 describe('isRealRide', () => {
