@@ -2,6 +2,10 @@
 default:
     @just --list
 
+# Run the full update process: update deps, check, confirm, deploy, commit and push
+update:
+    scripts/update.sh
+
 # Update mise tools, npm dependencies and the Dockerfile node pin
 update-deps:
     #!/usr/bin/env bash
