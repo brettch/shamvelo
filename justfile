@@ -15,7 +15,7 @@ update-deps:
     npx npm-check-updates -u
     npm install
     node_version=$(mise list --current --json node | jq -r '.[0].version')
-    sed -i.bak "s/node:[0-9][0-9.]*-alpine/node:${node_version}-alpine/" Dockerfile && rm -f Dockerfile.bak
+    sed -i.bak "s/node:[0-9][0-9.]*-alpine[0-9.]*/node:${node_version}-alpine/" Dockerfile && rm -f Dockerfile.bak
 
 # Lint and run the tests (the test script builds first)
 check:

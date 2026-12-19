@@ -67,6 +67,6 @@ An agent driving the script (for example through a tool without a terminal) must
 ## Known limitations and non-goals
 
 - No holds file: pin a dependency back by editing `app/package.json` or `.mise.toml` (the handover agent does this when a step fails).
-- A node major bump needs the `@tsconfig/nodeXX` devDependency and the `tsconfig.json` extends-path updated by hand; `just check` catches the fallout.
+- A node major bump needs the `@tsconfig/nodeXX` devDependency and the `tsconfig.json` extends-path updated by hand; `just check` catches the TypeScript fallout (it never builds the Docker image).
 - OpenAPI client regeneration (`strava:openapi` + `strava:generate`) is deliberately not part of `update` — generated code stays a deliberate act.
 - No infra preview: there is no Pulumi here, so `just check` is the gate before the deploy.

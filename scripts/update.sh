@@ -162,6 +162,7 @@ run_step() {
   local rcfile="$STATE_DIR/step-$name.rc"
   local rc=""
   local handovers=0
+  local failfile=""
   mkdir -p "$STATE_DIR"
   while :; do
     rm -f "$rcfile"
@@ -180,23 +181,25 @@ run_step() {
     if [ "$rc" -eq 0 ]; then
       return 0
     fi
+    if [ "$handovers" -ge "${UPDATE_MAX_HANDOVERS:-5}" ]; then
+      failfile="$(write_failure_file "$name" "$rc" "$logfile")"
+      die "step $name still failing after $handovers handover(s) (see $failfile)"
+    fi
     handle_failure "$name" "$rc" "$logfile"
     handovers=$((handovers + 1))
-    if [ "$handovers" -ge "${UPDATE_MAX_HANDOVERS:-5}" ]; then
-      die "step $name still failing after $handovers handover(s); see $STATE_DIR/failure-$name.md"
-    fi
   done
 }
 
 # commit_changes: stage the four files the update touches and nothing else,
-# commit and push if anything changed.
+# commit if anything changed, then push unconditionally — git push is
+# idempotent, and a re-run after a failed push must actually re-push.
 commit_changes() {
   git add .mise.toml app/package.json app/package-lock.json app/Dockerfile
   if git diff --cached --quiet; then
     log "No version changes to commit."
-    return 0
+  else
+    git commit -m "Update tools and dependencies"
   fi
-  git commit -m "Update tools and dependencies"
   git push
 }
 
