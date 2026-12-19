@@ -1,0 +1,34 @@
+# List out all available commands
+default:
+    @just --list
+
+# Update mise tools, npm dependencies and the Dockerfile node pin
+update-deps:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mise upgrade --bump
+    cd app
+    npx npm-check-updates -u
+    npm install
+    node_version=$(mise list --current --json node | jq -r '.[0].version')
+    sed -i.bak "s/node:[0-9][0-9.]*-alpine/node:${node_version}-alpine/" Dockerfile && rm -f Dockerfile.bak
+
+# Lint and run the tests (the test script builds first)
+check:
+    cd app && npm run lint && npm test
+
+# Deploy to Cloud Run from the local source tree
+deploy:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd app
+    source .env
+    gcloud run deploy shamvelo \
+      --source . \
+      --region australia-southeast1 \
+      --memory 1Gi \
+      --cpu 1 \
+      --timeout 300 \
+      --set-env-vars "TZ=${TZ},DATABASE_ID=${DATABASE_ID},STRAVA_REDIRECT_URI=${STRAVA_REDIRECT_URI},FIREBASE_API_KEY=${FIREBASE_API_KEY},FIREBASE_AUTH_DOMAIN=${FIREBASE_AUTH_DOMAIN},FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID},CLOUD_TASKS_QUEUE=${CLOUD_TASKS_QUEUE},CLOUD_TASKS_LOCATION=${CLOUD_TASKS_LOCATION},CLOUD_TASKS_SERVICE_URL=${CLOUD_TASKS_SERVICE_URL}" \
+      --update-secrets "STRAVA_CLIENT_ID=strava-client-id:latest,STRAVA_CLIENT_SECRET=strava-client-secret:latest,TASKS_AUTH_TOKEN=tasks-auth-token:latest" \
+      --allow-unauthenticated
