@@ -6,13 +6,20 @@ default:
 update:
     scripts/update.sh
 
-# Update mise tools, npm dependencies and the Dockerfile node pin
+# Update mise tools and bump npm dependency versions in app/package.json
 update-deps:
     #!/usr/bin/env bash
     set -euo pipefail
     mise upgrade --bump
     cd app
     npx npm-check-updates -u
+
+# Install dependencies and align the Dockerfile node pin. The update process
+# may retry this step after re-applying version holds (holds.json).
+install:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd app
     npm install
     node_version=$(mise list --current --json node | jq -r '.[0].version // empty')
     [ -n "$node_version" ] || { echo "ERROR: no node version from mise — is node pinned in .mise.toml?" >&2; exit 1; }

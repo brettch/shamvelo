@@ -10,7 +10,7 @@ Run this from the repo root, in a terminal:
 just update
 ```
 
-It runs, in order: update dependencies → lint/build/test → ask whether to deploy → deploy → commit and push. If any step fails, the run stops and (in a terminal) offers to start an agent session to fix it — see [Failure handling](#failure-handling).
+It runs, in order: update dependency versions → install → lint/build/test → ask whether to deploy → deploy → commit and push. If any step fails, the run stops and (in a terminal) offers to start an agent session to fix it — see [Failure handling](#failure-handling).
 
 ## Recipes
 
@@ -19,7 +19,8 @@ The root justfile also exposes the pieces as standalone recipes:
 | Recipe | What it runs |
 |--------|--------------|
 | `just update` | the full process (`scripts/update.sh`) |
-| `just update-deps` | `mise upgrade --bump`, then `npm-check-updates -u` + `npm install` in `app/`, then bumps the `node:` pin in `app/Dockerfile` to mise's node version |
+| `just update-deps` | `mise upgrade --bump`, then `npm-check-updates -u` in `app/` (bumps the versions in package.json) |
+| `just install` | `npm install` in `app/`, then bumps the `node:` pin in `app/Dockerfile` to mise's node version; the update process retries this step after re-applying holds |
 | `just check` | `npm run lint && npm test` in `app/` (the test script builds first) |
 | `just deploy` | sources `app/.env`, then `gcloud run deploy shamvelo --source .` with the flags documented in the README |
 
@@ -40,12 +41,20 @@ It then fast-forward pulls (`git pull --ff-only`) — the last pre-flight check,
 
 After `check` passes, the script asks **"Deploy to production now? [y/N]"**. Only `y`/`yes` deploys. Anything else leaves the updates applied locally and uncommitted, and prints the two ways forward: run `just deploy` and commit the four files yourself, or discard them (`git checkout -- .mise.toml app/package.json app/package-lock.json app/Dockerfile`) and re-run `just update`.
 
+## Version holds
+
+`holds.json` (repo root) pins dependencies back when the latest version breaks the install. It is a JSON array of `{item, reason, recorded, apply}` entries; `apply` is a shell command run from the repo root that re-pins the item.
+
+The update process tries the latest versions first: if `just install` passes with holds present, every hold is lifted automatically (`holds.json` becomes `[]`) and the lift is committed with the update. If the install fails, every hold's `apply` command is re-run and the install is retried once; a second failure fails the step like any other (see [Failure handling](#failure-handling)). Holds that stay are named in the run log.
+
+A hold therefore cannot outlive the breakage that motivated it — every run retries the latest versions first. The current hold pins `typescript` to 6.0.3 because the latest typescript-eslint (stable and canary) does not yet support TypeScript 7.
+
 ## Failure handling
 
 - Each step's output is streamed to the console and saved to `.update-state/step-<step>.log`.
 - On failure the run stops and writes `.update-state/failure-<step>.md`: the step, exit code, time, log path, the last 80 log lines, the working-tree status, and the exact commands to discard the changes and redo.
 - In a terminal it asks whether to start an agent session to fix the cause. Answering `y` starts the agent (`UPDATE_AGENT`) with the failure file as its first message; when the session ends, the step re-runs — up to `UPDATE_MAX_HANDOVERS` times per step.
-- What the agent may fix depends on the step: for `update-deps` it may pin a dependency back (edit `app/package.json` or `.mise.toml`); for `deploy` and `commit` only the environment (authentication, network, quota) — the code already passed `check`, and a code fix there would ship unverified.
+- What the agent may fix depends on the step: for `update-deps` and `install` it may pin a dependency back (edit `app/package.json` or `.mise.toml`, and consider a `holds.json` entry); for `deploy` and `commit` only the environment (authentication, network, quota) — the code already passed `check`, and a code fix there would ship unverified.
 - If you walk away from a failed run, discard and redo: the failure file contains the exact `git checkout` command. There is deliberately no run state to resume — the steps are cheap to redo.
 
 ## Environment variables
@@ -74,7 +83,6 @@ The remaining moderate advisories are all in the jest toolchain — dev-only, ne
 
 ## Known limitations and non-goals
 
-- No holds file: pin a dependency back by editing `app/package.json` or `.mise.toml` (the handover agent does this when a step fails).
 - A node major bump needs the `@tsconfig/nodeXX` devDependency and the `tsconfig.json` extends-path updated by hand; `just check` catches the TypeScript fallout (it never builds the Docker image).
 - OpenAPI client regeneration (`strava:openapi` + `strava:generate`) is deliberately not part of `update` — generated code stays a deliberate act.
 - No infra preview: there is no Pulumi here, so `just check` is the gate before the deploy.

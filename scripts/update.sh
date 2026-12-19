@@ -16,6 +16,12 @@ cd "$ROOT"
 STATE_DIR="$ROOT/.update-state"
 FILES=".mise.toml app/package.json app/package-lock.json app/Dockerfile"
 
+# update_files: the four updated files, plus holds.json when it exists — for
+# discard instructions that stay valid as the tree changes.
+update_files() {
+  if [ -f holds.json ]; then printf '%s holds.json' "$FILES"; else printf '%s' "$FILES"; fi
+}
+
 log() { printf '%s\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
@@ -77,15 +83,15 @@ write_failure_file() {
     printf '\n## Working tree\n\n```\n'
     git status --short >> "$failfile" 2>/dev/null || true
     printf '```\n'
-    printf '\n## Redo from scratch\n\nDiscard the changes and re-run the update:\n\n```\ngit checkout -- %s\n```\nThen re-run `just update`.\n' "$FILES"
+    printf '\n## Redo from scratch\n\nDiscard the changes and re-run the update:\n\n```\ngit checkout -- %s\n```\nThen re-run `just update`.\n' "$(update_files)"
   } >> "$failfile"
   printf '%s\n' "$failfile"
 }
 
 # handover_prompt STEP CODE FAILFILE: the agent's first message for a failed
-# step. update-deps failures may be fixed by pinning a dependency back; deploy
-# and commit failures may only fix the environment (the code already passed
-# `just check`, and a code fix there would ship unverified).
+# step. update-deps and install failures may be fixed by pinning a dependency
+# back; deploy and commit failures may only fix the environment (the code
+# already passed `just check`, and a code fix there would ship unverified).
 handover_prompt() {
   local step="$1" code="$2" failfile="$3"
   cat <<EOF
@@ -93,7 +99,7 @@ The update step '$step' failed with exit code $code. Read $failfile for the deta
 Find and fix the cause so that step would pass.
 EOF
   case "$step" in
-    update-deps)
+    update-deps|install)
       cat <<'EOF'
 If a dependency must be held back, pin it back now (edit app/package.json with npm pkg set + npm install, or edit .mise.toml) so the working tree matches the fix.
 EOF
@@ -190,11 +196,68 @@ run_step() {
   done
 }
 
-# commit_changes: stage the four files the update touches and nothing else,
-# commit if anything changed, then push unconditionally — git push is
-# idempotent, and a re-run after a failed push must actually re-push.
+# holds_validate: exit 0 when holds.json is absent or a valid JSON array of
+# {item, reason, apply} string entries; exit 1 with a message otherwise.
+holds_validate() {
+  [ -f holds.json ] || return 0
+  jq -e 'type == "array" and all(.[]; type == "object" and (.item | type == "string") and (.reason | type == "string") and (.apply | type == "string"))' holds.json >/dev/null 2>&1 \
+    || { echo "ERROR: holds.json is invalid — expected a JSON array of {item, reason, apply} entries" >&2; return 1; }
+}
+
+# holds_count: number of entries in holds.json (0 when absent or []).
+holds_count() {
+  [ -f holds.json ] || { echo 0; return 0; }
+  jq 'length' holds.json
+}
+
+# holds_items: comma-separated item names in holds.json (for log messages).
+holds_items() {
+  jq -r '[.[].item] | join(", ")' holds.json 2>/dev/null || echo "?"
+}
+
+# apply_holds: run every hold's apply command from the repo root.
+apply_holds() {
+  local cmd
+  while IFS= read -r cmd; do
+    [ -n "$cmd" ] || continue
+    log "applying hold: $cmd"
+    ( eval "$cmd" ) </dev/null || return 1
+  done < <(jq -r '.[].apply' holds.json)
+}
+
+# install_step: run `just install` with the version-holds protocol
+# (all-or-nothing): the latest versions are tried first; if the install passes,
+# every hold is lifted. If it fails and holds exist, every hold's apply command
+# is re-run and the install is retried once; a second failure fails the step.
+install_step() {
+  holds_validate || return 1
+  if mise exec -- just install; then
+    if [ "$(holds_count)" -gt 0 ]; then
+      log "holds lifted — the latest versions installed cleanly: $(holds_items)"
+      printf '[]\n' > holds.json
+    fi
+    return 0
+  fi
+  if [ "$(holds_count)" -gt 0 ]; then
+    log "install failed with the latest versions ($(holds_items)); re-applying holds"
+    apply_holds || return 1
+    log "retrying the install with holds applied"
+    if mise exec -- just install; then
+      log "holds still applied: $(holds_items)"
+      return 0
+    fi
+  fi
+  return 1
+}
+
+# commit_changes: stage the updated files (plus holds.json when present) and
+# nothing else, commit if anything changed, then push unconditionally — git
+# push is idempotent, and a re-run after a failed push must actually re-push.
 commit_changes() {
   git add .mise.toml app/package.json app/package-lock.json app/Dockerfile
+  if [ -f holds.json ]; then
+    git add holds.json
+  fi
   if git diff --cached --quiet; then
     log "No version changes to commit."
   else
@@ -206,17 +269,19 @@ commit_changes() {
 main() {
   preflight
   run_step update-deps mise exec -- just update-deps
+  run_step install install_step
   run_step check mise exec -- just check
   log "Checks passed (lint, build and tests)."
   printf '%s ' "Deploy to production now? [y/N]: "
-  local reply=""
+  local reply="" files
   IFS= read -r reply || reply=""
+  files="$(update_files)"
   case "$(printf '%s' "$reply" | tr '[:upper:]' '[:lower:]')" in
     y|yes) ;;
     *)
       log "Updates applied locally but not deployed."
-      log "Either run \`just deploy\` then commit and push the four files ($FILES),"
-      log "or discard with \`git checkout -- $FILES\` and re-run \`just update\`."
+      log "Either run \`just deploy\` then commit and push the changed files ($files),"
+      log "or discard with \`git checkout -- $files\` and re-run \`just update\`."
       exit 0
       ;;
   esac

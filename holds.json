@@ -1,0 +1,8 @@
+[
+  {
+    "item": "typescript",
+    "reason": "typescript-eslint (stable 8.76.0 and canary) peer-requires typescript <6.1.0; TS 7 fails npm install with ERESOLVE",
+    "recorded": "2026-12-19",
+    "apply": "cd app && npm pkg set devDependencies.typescript=6.0.3"
+  }
+]
