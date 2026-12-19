@@ -47,6 +47,8 @@ After `check` passes, the script asks **"Deploy to production now? [y/N]"**. Onl
 
 The update process tries the latest versions first: if `just install` passes with holds present, every hold is lifted automatically (`holds.json` becomes `[]`) and the lift is committed with the update. If the install fails, every hold's `apply` command is re-run and the install is retried once; a second failure fails the step like any other (see [Failure handling](#failure-handling)). Holds that stay are named in the run log.
 
+The install runs `npm install --strict-peer-deps`: a peer dependency conflict fails the install instead of being silently overridden, so a successful install really means the versions work together — that is what makes the hold gate reliable. (Without it npm has been seen to install a conflicting combination with only a warning, which the linter then rejects at run time.)
+
 A hold therefore cannot outlive the breakage that motivated it — every run retries the latest versions first. The current hold pins `typescript` to 6.0.3 because the latest typescript-eslint (stable and canary) does not yet support TypeScript 7.
 
 ## Failure handling
