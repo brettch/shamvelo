@@ -170,7 +170,7 @@ run_step() {
       rc=0
       ( "$@" ) </dev/null 2>&1 || rc=$?
       printf '%s' "$rc" > "$rcfile"
-    } 2>&1 | tee "$logfile" >&2
+    } 2>&1 | tee "$logfile" >&2 || true
     if [ -f "$rcfile" ]; then
       IFS= read -r rc < "$rcfile" || true
     fi

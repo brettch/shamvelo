@@ -14,7 +14,8 @@ update-deps:
     cd app
     npx npm-check-updates -u
     npm install
-    node_version=$(mise list --current --json node | jq -r '.[0].version')
+    node_version=$(mise list --current --json node | jq -r '.[0].version // empty')
+    [ -n "$node_version" ] || { echo "ERROR: no node version from mise — is node pinned in .mise.toml?" >&2; exit 1; }
     sed -i.bak "s/node:[0-9][0-9.]*-alpine[0-9.]*/node:${node_version}-alpine/" Dockerfile && rm -f Dockerfile.bak
 
 # Lint and run the tests (the test script builds first)
