@@ -2,7 +2,7 @@
 CLOUDSDK_ACTIVE_CONFIG_NAME = 'shamvelo'
 
 [tools]
-gcloud = "573.0.0"
-java = "26.0.1"
+gcloud = "596.0.1"
+java = "27.0.1"
 just = "1.59.0"
-node = "24.16.0"
+node = "26.15.1"
