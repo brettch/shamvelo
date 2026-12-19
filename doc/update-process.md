@@ -30,7 +30,7 @@ Before anything is changed, `scripts/update.sh` refuses to run unless:
 
 - `git`, `just`, `mise` and `jq` are on PATH.
 - You are on the default branch (`main`).
-- No tracked file has uncommitted changes (untracked files are fine). Commit or stash first — the update's commit stages only the four files it touches.
+- No tracked file has uncommitted changes (untracked files are fine). Commit or stash first — the update's commit stages only the files it touches (plus `holds.json` when present).
 - `app/.env` exists.
 - `UPDATE_MAX_HANDOVERS`, if set, is a number.
 - Unless `UPDATE_NO_HANDOVER=1`: the agent binary (`UPDATE_AGENT`, default `opencode`) is on PATH, and stdin and stdout are terminals (an interactive handover needs them).
@@ -39,7 +39,7 @@ It then fast-forward pulls (`git pull --ff-only`) — the last pre-flight check,
 
 ## The deploy confirmation
 
-After `check` passes, the script asks **"Deploy to production now? [y/N]"**. Only `y`/`yes` deploys. Anything else leaves the updates applied locally and uncommitted, and prints the two ways forward: run `just deploy` and commit the four files yourself, or discard them (`git checkout -- .mise.toml app/package.json app/package-lock.json app/Dockerfile`) and re-run `just update`.
+After `check` passes, the script asks **"Deploy to production now? [y/N]"**. Only `y`/`yes` deploys. Anything else leaves the updates applied locally and uncommitted, and prints the two ways forward: run `just deploy` and commit the changed files yourself, or discard them with the `git checkout` command the run prints (covering `.mise.toml`, `app/package.json`, `app/package-lock.json`, `app/Dockerfile`, and `holds.json`) and re-run `just update`.
 
 ## Version holds
 

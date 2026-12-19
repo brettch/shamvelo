@@ -101,7 +101,7 @@ EOF
   case "$step" in
     update-deps|install)
       cat <<'EOF'
-If a dependency must be held back, pin it back now (edit app/package.json with npm pkg set + npm install, or edit .mise.toml) so the working tree matches the fix.
+If a dependency must be held back, pin it back now (edit app/package.json with npm pkg set + npm install, or edit .mise.toml) so the working tree matches the fix, and add a holds.json entry ({item, reason, recorded, apply}) so future runs re-apply it automatically.
 EOF
       ;;
     deploy|commit)

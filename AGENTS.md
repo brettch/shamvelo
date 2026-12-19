@@ -36,5 +36,5 @@ Strava client codegen (rare): `strava:openapi` + `strava:generate`.
 
 ## Toolchain
 
-- Node 24, gcloud, Java managed via Mise (`.mise.toml` at root).
-- Runtime: Cloud Run (`Dockerfile`); `just update-deps` keeps its `node:` tag aligned with `.mise.toml`.
+- Node 26, gcloud, Java managed via Mise (`.mise.toml` at root).
+- Runtime: Cloud Run (`Dockerfile`); `just install` keeps its `node:` tag aligned with `.mise.toml`.
