@@ -44,29 +44,13 @@ open http://localhost:8080
 
 ## Upgrade dependencies
 
-Find outdated tools. Update `.mise.toml` accordingly. Ensure the Node version remains aligned with the version in `Dockerfile`.
-
-```bash
-mise outdated --bump
-```
-
-Find outdated dependencies.
-
-```bash
-npm outdated
-```
-
-Update dependencies in `package.json` based on the above output. Ensure that the `@tsconfig/nodeXXXX` package matches the version of Node being used and that `tsconfig.json` is updated with the path to the correct tsconfig library.
-
-Update dependencies pinned in `package-lock.json`.
-
-```bash
-npm upgrade
-```
+Updating all tools and dependencies and redeploying: run `just update` from the repo root — it upgrades the mise tools and npm dependencies, keeps the Dockerfile's `node:` pin aligned, runs lint/build/tests, and after your confirmation deploys and commits. See [doc/update-process.md](./doc/update-process.md) for details.
 
 ## Deployment
 
 All commands should be run from the `app` folder.
+
+To update tools/dependencies and redeploy: `just update` from the repo root (see [doc/update-process.md](./doc/update-process.md)).
 
 ### One-time setup
 

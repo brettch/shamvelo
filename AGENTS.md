@@ -10,7 +10,7 @@
 | `npm run lint` | ESLint (type-checked) |
 | `npm test` | Jest on `dist/` — runs `build` first |
 
-Deploy: `npm run deploy:hosting` then `gcloud run deploy shamvelo --source .` (run from `app/`). See README.md for full deploy steps.
+Deploy: `just deploy` from the repo root. Full update process (upgrade tools and dependencies, check, deploy, commit and push): `just update` — see `doc/update-process.md`.
 
 Strava client codegen (rare): `strava:openapi` + `strava:generate`.
 

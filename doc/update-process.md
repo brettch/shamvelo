@@ -1,0 +1,72 @@
+# Update process
+
+One command upgrades the tools and dependencies, verifies them, redeploys to Cloud Run, and commits and pushes the result.
+
+## Quick start
+
+Run this from the repo root, in a terminal:
+
+```bash
+just update
+```
+
+It runs, in order: update dependencies → lint/build/test → ask whether to deploy → deploy → commit and push. If any step fails, the run stops and (in a terminal) offers to start an agent session to fix it — see [Failure handling](#failure-handling).
+
+## Recipes
+
+The root justfile also exposes the pieces as standalone recipes:
+
+| Recipe | What it runs |
+|--------|--------------|
+| `just update` | the full process (`scripts/update.sh`) |
+| `just update-deps` | `mise upgrade --bump`, then `npm-check-updates -u` + `npm install` in `app/`, then bumps the `node:` pin in `app/Dockerfile` to mise's node version |
+| `just check` | `npm run lint && npm test` in `app/` (the test script builds first) |
+| `just deploy` | sources `app/.env`, then `gcloud run deploy shamvelo --source .` with the flags documented in the README |
+
+## Pre-flight
+
+Before anything is changed, `scripts/update.sh` refuses to run unless:
+
+- `git`, `just`, `mise` and `jq` are on PATH.
+- You are on the default branch (`main`).
+- No tracked file has uncommitted changes (untracked files are fine). Commit or stash first — the update's commit stages only the four files it touches.
+- `app/.env` exists.
+- `UPDATE_MAX_HANDOVERS`, if set, is a number.
+- Unless `UPDATE_NO_HANDOVER=1`: the agent binary (`UPDATE_AGENT`, default `opencode`) is on PATH, and stdin and stdout are terminals (an interactive handover needs them).
+
+It then fast-forward pulls (`git pull --ff-only`) — the last pre-flight check, after all the local ones.
+
+## The deploy confirmation
+
+After `check` passes, the script asks **"Deploy to production now? [y/N]"**. Only `y`/`yes` deploys. Anything else leaves the updates applied locally and uncommitted, and prints the two ways forward: run `just deploy` and commit the four files yourself, or discard them (`git checkout -- .mise.toml app/package.json app/package-lock.json app/Dockerfile`) and re-run `just update`.
+
+## Failure handling
+
+- Each step's output is streamed to the console and saved to `.update-state/step-<step>.log`.
+- On failure the run stops and writes `.update-state/failure-<step>.md`: the step, exit code, time, log path, the last 80 log lines, the working-tree status, and the exact commands to discard the changes and redo.
+- In a terminal it asks whether to start an agent session to fix the cause. Answering `y` starts the agent (`UPDATE_AGENT`) with the failure file as its first message; when the session ends, the step re-runs — up to `UPDATE_MAX_HANDOVERS` times per step.
+- What the agent may fix depends on the step: for `update-deps` it may pin a dependency back (edit `app/package.json` or `.mise.toml`); for `deploy` and `commit` only the environment (authentication, network, quota) — the code already passed `check`, and a code fix there would ship unverified.
+- If you walk away from a failed run, discard and redo: the failure file contains the exact `git checkout` command. There is deliberately no run state to resume — the steps are cheap to redo.
+
+## Environment variables
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `UPDATE_AGENT` | `opencode` | agent started for a failed step (`opencode` or `claude`) |
+| `UPDATE_MAX_HANDOVERS` | `5` | handovers allowed per step before the run gives up |
+| `UPDATE_NO_HANDOVER` | unset | `1` = stop at the first failed step; no terminal or agent binary needed |
+
+## Agent-driven runs
+
+An agent driving the script (for example through a tool without a terminal) must:
+
+- set `UPDATE_NO_HANDOVER=1` — pre-flight refuses without a terminal otherwise;
+- never kill a run mid-deploy;
+- never answer the deploy confirmation on the user's behalf: approving a production deploy is the user's decision.
+
+## Known limitations and non-goals
+
+- No holds file: pin a dependency back by editing `app/package.json` or `.mise.toml` (the handover agent does this when a step fails).
+- A node major bump needs the `@tsconfig/nodeXX` devDependency and the `tsconfig.json` extends-path updated by hand; `just check` catches the fallout.
+- OpenAPI client regeneration (`strava:openapi` + `strava:generate`) is deliberately not part of `update` — generated code stays a deliberate act.
+- No infra preview: there is no Pulumi here, so `just check` is the gate before the deploy.
