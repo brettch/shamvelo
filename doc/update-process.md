@@ -64,6 +64,14 @@ An agent driving the script (for example through a tool without a terminal) must
 - never kill a run mid-deploy;
 - never answer the deploy confirmation on the user's behalf: approving a production deploy is the user's decision.
 
+## npm overrides
+
+`app/package.json` pins four transitive dependencies with `overrides` to clear known vulnerabilities their parent packages have not picked up yet: `@fastify/busboy` and `websocket-driver` (via firebase-admin), `cross-spawn` (via eslint and jest), and `protobufjs` (via @google-cloud/firestore). An override replaces the version range the parent requests; npm never re-evaluates overrides on its own.
+
+**Review rule:** whenever `just update` bumps a parent package — firebase-admin, eslint, jest, or @google-cloud/firestore — re-check its related override: remove the entry, run `npm install` in `app/`, then `npm audit` and `just check`. If the audit is clean without it, leave it removed; if vulnerabilities return, add it back (widening the range if needed).
+
+The remaining moderate advisories are all in the jest toolchain — dev-only, never executed at runtime — and fixing them needs breaking changes inside jest's own dependencies, so they wait for upstream jest releases.
+
 ## Known limitations and non-goals
 
 - No holds file: pin a dependency back by editing `app/package.json` or `.mise.toml` (the handover agent does this when a step fails).
