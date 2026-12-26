@@ -17,7 +17,8 @@ import { create as createHandlebars } from 'express-handlebars';
 import * as leaderboard from './leaderboard/index.js';
 import { Response } from 'express-serve-static-core';
 import { athletePersist, refreshAthlete, registerAthlete, registration } from './engine.js';
-import { getLatestMonthId, getLatestWeekId, getLatestYearId, getMonthView, getWeekView, getYearView } from './leaderboard/view.js';
+import { getLatestYearId, getMonthView, getWeekView, getYearView } from './leaderboard/view.js';
+import { jerseyForMetric } from './leaderboard/jerseys.js';
 import { StravaWebhookBody } from './strava.js';
 import { RefreshPayload, dispatchActivity, refreshAthleteActivities, enqueueRefreshActivity } from './refresh-activities.js';
 import { metresAsKilometres, metresAsMetres, secondsAsHours, metresPerSecondAsKmh } from './format.js';
@@ -68,7 +69,12 @@ const hbs = createHandlebars({
     metresAsKilometres,
     metresAsMetres,
     secondsAsHours,
-    metresPerSecondAsKmh
+    metresPerSecondAsKmh,
+    eq: (a: unknown, b: unknown): boolean => a === b,
+    jerseyDot: (metricKey: string): { color: string; borderColor?: string } | undefined => {
+      const jersey = jerseyForMetric(metricKey);
+      return jersey ? { color: jersey.dotColor, borderColor: jersey.dotBorderColor } : undefined;
+    }
   }
 });
 app.engine('handlebars', (path, options, callback) => {
@@ -226,18 +232,6 @@ app.get('/leaderboard/:code/year/:year', function(req, res) {
     .catch((err) => sendError(res, err));
 });
 
-// Determine the latest leaderboard month and redirect to it.
-app.get('/leaderboard/:code/year/:year/month', function(req, res) {
-  const year = parseInt(req.params.year);
-  console.log(`Getting latest month for year ${year}`);
-  getLatestMonthId(req.params.code, year)
-    .then(month => res.redirect(
-      307,
-      `./month/${month}`
-    ))
-    .catch((err) => sendError(res, err));
-});
-
 // Display the leaderboard for a specific month.
 app.get('/leaderboard/:code/year/:year/month/:month', function(req, res) {
   const year = parseInt(req.params.year);
@@ -246,18 +240,6 @@ app.get('/leaderboard/:code/year/:year/month/:month', function(req, res) {
 
   getMonthView(req.params.code, year, month)
     .then(monthView => res.render('period.handlebars', { ...monthView, title: `Leaderboard: ${monthView.displayName}`, showLogout: true }))
-    .catch((err) => sendError(res, err));
-});
-
-// Determine the latest leaderboard week and redirect to it.
-app.get('/leaderboard/:code/year/:year/week', function(req, res) {
-  const year = parseInt(req.params.year);
-  console.log(`Getting latest week for year ${year}`);
-  getLatestWeekId(req.params.code, year)
-    .then(week => res.redirect(
-      307,
-      `./week/${week}`
-    ))
     .catch((err) => sendError(res, err));
 });
 

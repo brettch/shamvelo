@@ -1,6 +1,8 @@
 import { createLeaderboardPersist } from "../db/leaderboard.js";
 import { createFirestore } from "../db/persist.js";
-import { PeriodPoints, PeriodSummary, YearPoints, createPeriodContainer, createYearContainer, createYearContainerId } from "./summary.js";
+import { PeriodSummary, YearPoints, createPeriodContainer, createYearContainer, createYearContainerId } from "./summary.js";
+import { buildJerseyLeaders, JerseyLeaderRow } from "./jerseys.js";
+import { buildMonthlyPointsGrid, buildPointsBreakdownCards, buildWeeklyPointsGrid, METRIC_LABELS, PointsBreakdownCard, PointsGrid, pointsWonInPeriod, SCORING_METRICS } from "./points.js";
 import { addWeeks, format, isThisISOWeek, setISOWeek } from 'date-fns';
 
 const firestore = createFirestore();
@@ -12,6 +14,11 @@ interface YearView {
   displayName: string;
   summary: PeriodSummary;
   points: YearPoints;
+  monthlyPoints: PointsGrid;
+  weeklyPoints: PointsGrid;
+  monthlyBreakdown: PointsBreakdownCard[];
+  weeklyBreakdown: PointsBreakdownCard[];
+  jerseyLeaders: JerseyLeaderRow[];
   next: number | undefined;
   previous: number | undefined;
 }
@@ -33,23 +40,20 @@ export async function getYearView(leaderboardCode: string, year: number): Promis
     displayName: year.toString(),
     summary: yearContainer.summary,
     points: yearContainer.points,
+    monthlyPoints: buildMonthlyPointsGrid(yearContainer),
+    weeklyPoints: buildWeeklyPointsGrid(yearContainer),
+    monthlyBreakdown: buildPointsBreakdownCards(yearContainer.points.month),
+    weeklyBreakdown: buildPointsBreakdownCards(yearContainer.points.week),
+    jerseyLeaders: buildJerseyLeaders(yearContainer),
     next: isActive ? undefined : year + 1,
     previous: year - 1,
   }
 }
 
-export async function getLatestMonthId(leaderboardCode: string, year: number): Promise<number> {
-  const yearContainer = await leaderboardPersist.getIfExists(createYearContainerId(year, leaderboardCode));
-  if (yearContainer) {
-    const monthIds = Object
-      .keys(yearContainer.month)
-      .map(key => parseInt(key))
-      .sort((a, b) => b - a);
-    if (monthIds.length > 0) {
-      return monthIds[0];
-    }
-  }
-  return 0;
+interface PeriodPointsWonView {
+  athleteName: string;
+  points: number;
+  categoriesWon: string[];
 }
 
 export interface PeriodView {
@@ -57,10 +61,31 @@ export interface PeriodView {
   periodIndex: number;
   isActive: boolean;
   displayName: string;
+  periodKind: 'month' | 'week';
   summary: PeriodSummary;
-  points: PeriodPoints;
+  pointsWon: PeriodPointsWonView[];
+  categoryWinners: Record<string, number>;
   next: number | undefined;
   previous: number | undefined;
+}
+
+function toPointsWonView(summary: PeriodSummary): PeriodPointsWonView[] {
+  return pointsWonInPeriod(summary).map(pointsWon => ({
+    athleteName: pointsWon.athleteName,
+    points: pointsWon.points,
+    categoriesWon: pointsWon.categoriesWon.map(metric => METRIC_LABELS[metric]),
+  }));
+}
+
+function toCategoryWinners(summary: PeriodSummary): Record<string, number> {
+  const winners: Record<string, number> = {};
+  for (const metric of SCORING_METRICS) {
+    const rankings = summary[metric];
+    if (rankings.length > 0) {
+      winners[metric] = rankings[0].athlete.id;
+    }
+  }
+  return winners;
 }
 
 export async function getMonthView(leaderboardCode: string, year: number, month: number): Promise<PeriodView> {
@@ -71,31 +96,20 @@ export async function getMonthView(leaderboardCode: string, year: number, month:
   const now = new Date();
   const isActive = now.getFullYear() === year && now.getMonth() === month;
 
+  const summary = (yearContainer.month[month] || createPeriodContainer()).summary;
+
   return {
     year,
     periodIndex: month,
     isActive,
     displayName: format(new Date(year, month, 15), "yyyy, MMMM"),
-    summary: (yearContainer.month[month] || createPeriodContainer()).summary,
-    points: yearContainer.points.month,
+    periodKind: 'month',
+    summary,
+    pointsWon: toPointsWonView(summary),
+    categoryWinners: toCategoryWinners(summary),
     next: (!isActive && month < 11) ? month + 1 : undefined,
     previous: (month > 0) ? month - 1 : undefined,
   };
-}
-
-export async function getLatestWeekId(leaderboardCode: string, year: number): Promise<number> {
-  const yearContainer = await leaderboardPersist.getIfExists(createYearContainerId(year, leaderboardCode));
-  if (yearContainer) {
-    const weekIds = Object
-      .keys(yearContainer.week)
-      .map(key => parseInt(key))
-      .sort((a, b) => b - a);
-    if (weekIds.length > 0) {
-      return weekIds[0];
-    }
-  }
-
-  return 1;
 }
 
 export async function getWeekView(leaderboardCode: string, year: number, week: number): Promise<PeriodView> {
@@ -107,13 +121,17 @@ export async function getWeekView(leaderboardCode: string, year: number, week: n
   const isActive = isThisISOWeek(startOfWeek);
   const moreWeeksAvailable = !isActive && addWeeks(startOfWeek, 1).getFullYear() === year;
 
+  const summary = (yearContainer.week[week] || createPeriodContainer()).summary;
+
   return {
     year,
     periodIndex: week,
     isActive,
     displayName: `${format(startOfWeek, 'yyyy')}, week of ${format(startOfWeek, "MMMM do")}`,
-    summary: (yearContainer.week[week] || createPeriodContainer()).summary,
-    points: yearContainer.points.week,
+    periodKind: 'week',
+    summary,
+    pointsWon: toPointsWonView(summary),
+    categoryWinners: toCategoryWinners(summary),
     next: (moreWeeksAvailable) ? week + 1 : undefined,
     previous: (week > 1) ? week - 1 : undefined,
   };
