@@ -1,4 +1,5 @@
-import { PeriodSummary } from './summary.js';
+import { format, getISOWeek } from 'date-fns';
+import { PeriodContainer, PeriodPoints, PeriodSummary, YearContainer } from './summary.js';
 
 export const SCORING_METRICS = ['distance', 'elevation', 'activeDayCount', 'averageSpeed', 'longestRide', 'fastestRide'] as const;
 export type ScoringMetric = typeof SCORING_METRICS[number];
@@ -49,5 +50,75 @@ export function pointsWonInPeriod(summary: PeriodSummary): PeriodPointsWon[] {
 
   return Array.from(winsByAthlete.values()).sort(
     (a, b) => b.points - a.points || a.athleteName.localeCompare(b.athleteName)
+  );
+}
+
+export interface PointsGridColumn {
+  label: string,
+  url?: string,
+}
+
+export interface PointsGridRow {
+  athleteName: string,
+  pointsByPeriod: (number | null)[],
+  total: number,
+}
+
+export interface PointsGrid {
+  columns: PointsGridColumn[],
+  rows: PointsGridRow[],
+}
+
+function buildPointsGrid(
+  points: PeriodPoints,
+  periodKeys: number[],
+  containerFor: (key: number) => PeriodContainer | undefined,
+  labelFor: (key: number) => string,
+  urlFor: (key: number) => string,
+): PointsGrid {
+  const columns = periodKeys.map(key => {
+    const column: PointsGridColumn = { label: labelFor(key) };
+    if (containerFor(key)) {
+      column.url = urlFor(key);
+    }
+    return column;
+  });
+
+  const rows = points.total.map(entry => ({
+    athleteName: entry.athlete.name,
+    pointsByPeriod: periodKeys.map(key => {
+      const container = containerFor(key);
+      if (!container) {
+        return null;
+      }
+      return pointsWonInPeriod(container.summary).find(pw => pw.athleteId === entry.athlete.id)?.points ?? 0;
+    }),
+    total: entry.value,
+  }));
+
+  return { columns, rows };
+}
+
+export function buildMonthlyPointsGrid(yearContainer: YearContainer): PointsGrid {
+  const year = yearContainer.id.year;
+  return buildPointsGrid(
+    yearContainer.points.month,
+    Array.from({ length: 12 }, (_, month) => month),
+    month => yearContainer.month[month],
+    month => format(new Date(year, month, 1), 'MMM'),
+    month => `./${year}/month/${month}`,
+  );
+}
+
+export function buildWeeklyPointsGrid(yearContainer: YearContainer): PointsGrid {
+  const year = yearContainer.id.year;
+  // December 28th always falls in the last ISO week of its year.
+  const weekCount = getISOWeek(new Date(year, 11, 28));
+  return buildPointsGrid(
+    yearContainer.points.week,
+    Array.from({ length: weekCount }, (_, index) => index + 1),
+    week => yearContainer.week[week],
+    week => `W${week}`,
+    week => `./${year}/week/${week}`,
   );
 }

@@ -2,8 +2,8 @@ import { test, expect } from '@jest/globals';
 import { SlimAthlete } from '../strava.js';
 import { AthleteSummary, createAthleteSummaryId } from './athlete-summary.js';
 import { PeriodSummary as AthletePeriodSummary } from './period-summary.js';
-import { addAthlete, create, PeriodSummary } from './summary.js';
-import { pointsWonInPeriod, SCORING_METRICS } from './points.js';
+import { addAthlete, create, createYearContainer, createYearContainerId, PeriodSummary } from './summary.js';
+import { buildMonthlyPointsGrid, buildWeeklyPointsGrid, pointsWonInPeriod, SCORING_METRICS } from './points.js';
 
 const leaderboardCode = 'myCode';
 
@@ -183,4 +183,38 @@ test('reconciles derived per-period points with stored yearly points', () => {
       }
     }
   }
+});
+
+test('monthly grid: twelve columns, month labels, links only where data exists', () => {
+  const grid = buildMonthlyPointsGrid(year);
+  expect(grid.columns).toHaveLength(12);
+  expect(grid.columns[0]).toEqual({ label: 'Jan', url: './2020/month/0' });
+  expect(grid.columns[1]).toEqual({ label: 'Feb', url: './2020/month/1' });
+  expect(grid.columns[2].url).toBeUndefined();
+  expect(grid.columns[11].label).toBe('Dec');
+});
+
+test('monthly grid: rows follow stored total order with per-month points', () => {
+  const grid = buildMonthlyPointsGrid(year);
+  expect(grid.rows).toEqual([
+    { athleteName: 'Alice Smith', pointsByPeriod: [4, 3, null, null, null, null, null, null, null, null, null, null], total: 7 },
+    { athleteName: 'Bob Brown', pointsByPeriod: [2, 3, null, null, null, null, null, null, null, null, null, null], total: 5 },
+  ]);
+});
+
+test('weekly grid: one column per ISO week of the year (53 in 2020)', () => {
+  const grid = buildWeeklyPointsGrid(year);
+  expect(grid.columns).toHaveLength(53);
+  expect(grid.columns[0]).toEqual({ label: 'W1', url: './2020/week/1' });
+  expect(grid.columns[1]).toEqual({ label: 'W2', url: './2020/week/2' });
+  expect(grid.columns[2].url).toBeUndefined();
+  expect(grid.columns[52].label).toBe('W53');
+  expect(grid.rows).toHaveLength(2); // same athletes/points as the monthly grid
+});
+
+test('empty year container: full columns, no links, no rows', () => {
+  const grid = buildWeeklyPointsGrid(createYearContainer(createYearContainerId(2025, 'myCode')));
+  expect(grid.columns).toHaveLength(52); // 2025 has 52 ISO weeks
+  expect(grid.columns.every(column => column.url === undefined)).toBe(true);
+  expect(grid.rows).toEqual([]);
 });
