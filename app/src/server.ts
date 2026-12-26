@@ -20,6 +20,7 @@ import { athletePersist, refreshAthlete, registerAthlete, registration } from '.
 import { getLatestMonthId, getLatestWeekId, getLatestYearId, getMonthView, getWeekView, getYearView } from './leaderboard/view.js';
 import { StravaWebhookBody } from './strava.js';
 import { RefreshPayload, dispatchActivity, refreshAthleteActivities, enqueueRefreshActivity } from './refresh-activities.js';
+import { metresAsKilometres, metresAsMetres, secondsAsHours, metresPerSecondAsKmh } from './format.js';
 
 // Send an error message back to the user.
 function sendErrorMessage<B, L extends Record<string, unknown>, S extends number>(res: Response<B, L, S>, description: string) {
@@ -64,10 +65,10 @@ app.use(cookieParser());
 const hbs = createHandlebars({
   defaultLayout: 'main',
   helpers: {
-    metresAsKilometres: (metres: number) => (metres / 1000).toFixed(1),
-    metresAsMetres: (metres: number) => metres.toFixed(0),
-    secondsAsHours: (seconds: number) => (seconds / 3600).toFixed(1),
-    metresPerSecondAsKmh: (mps: number) => (mps * 3.6).toFixed(1)
+    metresAsKilometres,
+    metresAsMetres,
+    secondsAsHours,
+    metresPerSecondAsKmh
   }
 });
 app.engine('handlebars', (path, options, callback) => {
