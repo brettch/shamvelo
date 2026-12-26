@@ -6,194 +6,32 @@
   </div>
 </div>
 
-<h2 class="mb-3"><i class="bi bi-trophy me-2"></i>Yearly Points</h2>
-{{#with points}}
-<div class="row g-3">
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-header">Total</div>
-      <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr><th>Athlete</th><th>Points</th></tr>
-          </thead>
-          <tbody>
-            {{#each total}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="row g-3">
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-header">Distance</div>
-      <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr><th>Athlete</th><th>Points</th></tr>
-          </thead>
-          <tbody>
-            {{#each distance}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-header">Elevation</div>
-      <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr><th>Athlete</th><th>Points</th></tr>
-          </thead>
-          <tbody>
-            {{#each elevation}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-header">Moving Time <span class="text-muted fw-normal">(excluded from total)</span></div>
-      <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr><th>Athlete</th><th>Points</th></tr>
-          </thead>
-          <tbody>
-            {{#each movingTime}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="row g-3">
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-header">Activity Count <span class="text-muted fw-normal">(excluded from total)</span></div>
-      <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr><th>Athlete</th><th>Points</th></tr>
-          </thead>
-          <tbody>
-            {{#each activityCount}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-header">Active Day Count</div>
-      <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr><th>Athlete</th><th>Points</th></tr>
-          </thead>
-          <tbody>
-            {{#each activeDayCount}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-header">Eddington Number <span class="text-muted fw-normal">(excluded from total)</span></div>
-      <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr><th>Athlete</th><th>Points</th></tr>
-          </thead>
-          <tbody>
-            {{#each eddingtonNumber}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="row g-3">
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-header">Average Speed</div>
-      <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr><th>Athlete</th><th>Points</th></tr>
-          </thead>
-          <tbody>
-            {{#each averageSpeed}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-header">Longest Ride</div>
-      <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr><th>Athlete</th><th>Points</th></tr>
-          </thead>
-          <tbody>
-            {{#each longestRide}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-4">
-    <div class="card">
-      <div class="card-header">Fastest Ride</div>
-      <div class="card-body p-0">
-        <table class="table mb-0">
-          <thead>
-            <tr><th>Athlete</th><th>Points</th></tr>
-          </thead>
-          <tbody>
-            {{#each fastestRide}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-{{/with}}
+<h2 class="mb-3"><i class="bi bi-trophy me-2"></i>Points this {{periodKind}}</h2>
+{{#if pointsWon}}
+<div class="card"><div class="card-body p-0">
+  <table class="table mb-0">
+    <thead><tr><th>Athlete</th><th>Points</th><th>Won</th></tr></thead>
+    <tbody>
+      {{#each pointsWon}}
+      <tr>
+        <td>{{athleteName}}</td>
+        <td>{{points}}</td>
+        <td>{{#each categoriesWon}}{{this}}{{#unless @last}} · {{/unless}}{{/each}}</td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div></div>
+{{else}}
+<p class="text-muted">No points recorded this {{periodKind}}.</p>
+{{/if}}
 
-<h2 class="mb-3 mt-4"><i class="bi bi-bar-chart me-2"></i>This Period</h2>
+<h2 class="mb-3 mt-4"><i class="bi bi-bar-chart me-2"></i>Details</h2>
 {{#with summary}}
 <div class="row g-3">
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Distance</div>
+      <div class="card-header">{{#with (jerseyDot 'distance')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Distance</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -201,7 +39,7 @@
           </thead>
           <tbody>
             {{#each distance}}
-            <tr><td>{{this.athlete.name}}</td><td>{{metresAsKilometres this.value}}</td></tr>
+            <tr><td>{{this.athlete.name}}{{#if (eq this.athlete.id @root/categoryWinners.distance)}}<i class="bi bi-trophy-fill text-warning ms-1" title="Points winner this period"></i>{{/if}}</td><td>{{metresAsKilometres this.value}}</td></tr>
             {{/each}}
           </tbody>
         </table>
@@ -210,7 +48,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Elevation</div>
+      <div class="card-header">{{#with (jerseyDot 'elevation')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Elevation</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -218,7 +56,7 @@
           </thead>
           <tbody>
             {{#each elevation}}
-            <tr><td>{{this.athlete.name}}</td><td>{{metresAsMetres this.value}}</td></tr>
+            <tr><td>{{this.athlete.name}}{{#if (eq this.athlete.id @root/categoryWinners.elevation)}}<i class="bi bi-trophy-fill text-warning ms-1" title="Points winner this period"></i>{{/if}}</td><td>{{metresAsMetres this.value}}</td></tr>
             {{/each}}
           </tbody>
         </table>
@@ -242,8 +80,6 @@
       </div>
     </div>
   </div>
-</div>
-<div class="row g-3">
   <div class="col-md-4">
     <div class="card">
       <div class="card-header">Activity Count <span class="text-muted fw-normal">(excluded from points)</span></div>
@@ -263,7 +99,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Active Day Count</div>
+      <div class="card-header">{{#with (jerseyDot 'activeDayCount')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Active Day Count</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -271,7 +107,7 @@
           </thead>
           <tbody>
             {{#each activeDayCount}}
-            <tr><td>{{this.athlete.name}}</td><td>{{this.value}}</td></tr>
+            <tr><td>{{this.athlete.name}}{{#if (eq this.athlete.id @root/categoryWinners.activeDayCount)}}<i class="bi bi-trophy-fill text-warning ms-1" title="Points winner this period"></i>{{/if}}</td><td>{{this.value}}</td></tr>
             {{/each}}
           </tbody>
         </table>
@@ -280,7 +116,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Eddington Number <span class="text-muted fw-normal">(excluded from points)</span></div>
+      <div class="card-header">{{#with (jerseyDot 'eddingtonNumber')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Eddington Number <span class="text-muted fw-normal">(excluded from points)</span></div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -295,11 +131,9 @@
       </div>
     </div>
   </div>
-</div>
-<div class="row g-3">
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Average Speed</div>
+      <div class="card-header">{{#with (jerseyDot 'averageSpeed')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Average Speed</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -307,7 +141,7 @@
           </thead>
           <tbody>
             {{#each averageSpeed}}
-            <tr><td>{{this.athlete.name}}</td><td>{{metresPerSecondAsKmh this.value}}</td></tr>
+            <tr><td>{{this.athlete.name}}{{#if (eq this.athlete.id @root/categoryWinners.averageSpeed)}}<i class="bi bi-trophy-fill text-warning ms-1" title="Points winner this period"></i>{{/if}}</td><td>{{metresPerSecondAsKmh this.value}}</td></tr>
             {{/each}}
           </tbody>
         </table>
@@ -316,7 +150,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Longest Ride</div>
+      <div class="card-header">{{#with (jerseyDot 'longestRide')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Longest Ride</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -324,7 +158,7 @@
           </thead>
           <tbody>
             {{#each longestRide}}
-            <tr><td>{{this.athlete.name}}</td><td>{{metresAsKilometres this.value}} (<a href="https://www.strava.com/activities/{{this.ride.id}}">View on Strava</a>)</td></tr>
+            <tr><td>{{this.athlete.name}}{{#if (eq this.athlete.id @root/categoryWinners.longestRide)}}<i class="bi bi-trophy-fill text-warning ms-1" title="Points winner this period"></i>{{/if}}</td><td>{{metresAsKilometres this.value}} (<a href="https://www.strava.com/activities/{{this.ride.id}}">View on Strava</a>)</td></tr>
             {{/each}}
           </tbody>
         </table>
@@ -333,7 +167,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Fastest Ride</div>
+      <div class="card-header">{{#with (jerseyDot 'fastestRide')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Fastest Ride</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -341,7 +175,7 @@
           </thead>
           <tbody>
             {{#each fastestRide}}
-            <tr><td>{{this.athlete.name}}</td><td>{{metresPerSecondAsKmh this.value}} (<a href="https://www.strava.com/activities/{{this.ride.id}}">View on Strava</a>)</td></tr>
+            <tr><td>{{this.athlete.name}}{{#if (eq this.athlete.id @root/categoryWinners.fastestRide)}}<i class="bi bi-trophy-fill text-warning ms-1" title="Points winner this period"></i>{{/if}}</td><td>{{metresPerSecondAsKmh this.value}} (<a href="https://www.strava.com/activities/{{this.ride.id}}">View on Strava</a>)</td></tr>
             {{/each}}
           </tbody>
         </table>
