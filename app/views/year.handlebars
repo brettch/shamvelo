@@ -20,62 +20,110 @@
         </tr>
       </thead>
       <tbody>
+        {{#each jerseyLeaders}}
         <tr>
-          <td><span class="jersey-dot" style="background:#f5c518;"></span> Yellow</td>
-          <td>{{summary.distance.[0].athlete.name}}</td>
-          <td>{{metresAsKilometres summary.distance.[0].value}} km</td>
+          <td><span class="jersey-dot" style="background:{{dotColor}}{{#if dotBorderColor}};border-color:{{dotBorderColor}}{{/if}}"></span>{{jerseyName}}{{#if anchor}} <a href="{{anchor}}"><i class="bi bi-chevron-down"></i></a>{{/if}}</td>
+          <td>{{leaderName}}</td>
+          <td>{{resultText}}{{#if rideUrl}} (<a href="{{rideUrl}}">View on Strava</a>){{/if}}</td>
         </tr>
-        <tr>
-          <td><span class="jersey-dot" style="background:#1b6b2e;"></span> Dark Green (Monthly Points) <a href="./{{year}}/month" class="ms-1"><i class="bi bi-box-arrow-up-right"></i></a></td>
-          <td>{{points.month.total.[0].athlete.name}}</td>
-          <td>{{points.month.total.[0].value}} pts</td>
-        </tr>
-        <tr>
-          <td><span class="jersey-dot" style="background:#4caf50;"></span> Light Green (Weekly Points) <a href="./{{year}}/week" class="ms-1"><i class="bi bi-box-arrow-up-right"></i></a></td>
-          <td>{{points.week.total.[0].athlete.name}}</td>
-          <td>{{points.week.total.[0].value}} pts</td>
-        </tr>
-        <tr>
-          <td><span class="jersey-dot" style="background:#fff;border-color:#ccc;"></span> Polka Dot</td>
-          <td>{{summary.elevation.[0].athlete.name}}</td>
-          <td>{{metresAsMetres summary.elevation.[0].value}} m</td>
-        </tr>
-        <tr>
-          <td><span class="jersey-dot" style="background:#6c757d;"></span> Ironman (Longest Ride)</td>
-          <td>{{summary.longestRide.[0].athlete.name}}</td>
-          <td>{{metresAsKilometres summary.longestRide.[0].value}} km (<a href="https://www.strava.com/activities/{{summary.longestRide.[0].ride.id}}">View on Strava</a>)</td>
-        </tr>
-        <tr>
-          <td><span class="jersey-dot" style="background:#0d6efd;"></span> Alley Cat (Fastest Average)</td>
-          <td>{{summary.averageSpeed.[0].athlete.name}}</td>
-          <td>{{metresPerSecondAsKmh summary.averageSpeed.[0].value}} km/h</td>
-        </tr>
-        <tr>
-          <td><span class="jersey-dot" style="background:#dc3545;"></span> VO2 Max (Fastest Average For Single Ride Over 10km)</td>
-          <td>{{summary.fastestRide.[0].athlete.name}}</td>
-          <td>{{metresPerSecondAsKmh summary.fastestRide.[0].value}} km/h (<a href="https://www.strava.com/activities/{{summary.fastestRide.[0].ride.id}}">View on Strava</a>)</td>
-        </tr>
-        <tr>
-          <td><span class="jersey-dot" style="background:#2d8a4e;"></span> Green Warrior (Most Number Of Days Ridden)</td>
-          <td>{{summary.activeDayCount.[0].athlete.name}}</td>
-          <td>{{summary.activeDayCount.[0].value}} days</td>
-        </tr>
-        <tr>
-          <td><span class="jersey-dot" style="background:#6f42c1;"></span> Astrophysicist (Highest Eddington Number)</td>
-          <td>{{summary.eddingtonNumber.[0].athlete.name}}</td>
-          <td>{{summary.eddingtonNumber.[0].value}}</td>
-        </tr>
+        {{/each}}
       </tbody>
     </table>
   </div>
 </div>
+
+<h2 id="monthly-points" class="mb-3"><i class="bi bi-calendar3 me-2"></i>Monthly Points — Dark Green</h2>
+{{#if monthlyPoints.rows}}
+<div class="card"><div class="card-body p-0">
+  <table class="table table-sm mb-0">
+    <thead><tr>
+      <th>Athlete</th>
+      {{#each monthlyPoints.columns}}<th>{{#if url}}<a href="{{url}}">{{label}}</a>{{else}}{{label}}{{/if}}</th>{{/each}}
+      <th>Total</th>
+    </tr></thead>
+    <tbody>
+      {{#each monthlyPoints.rows}}
+      <tr>
+        <td>{{athleteName}}</td>
+        {{#each pointsByPeriod}}<td>{{this}}</td>{{/each}}
+        <td><strong>{{total}}</strong></td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div></div>
+{{else}}
+<p class="text-muted">No points recorded this year yet.</p>
+{{/if}}
+<details class="mb-3">
+  <summary>Where the points came from</summary>
+  <div class="row g-3 mt-1">
+    {{#each monthlyBreakdown}}
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">{{title}}{{#if note}} <span class="text-muted fw-normal">({{note}})</span>{{/if}}</div>
+        <div class="card-body p-0">
+          <table class="table mb-0">
+            <thead><tr><th>Athlete</th><th>Points</th></tr></thead>
+            <tbody>{{#each rows}}<tr><td>{{athleteName}}</td><td>{{value}}</td></tr>{{/each}}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+</details>
+
+<h2 id="weekly-points" class="mb-3"><i class="bi bi-calendar-week me-2"></i>Weekly Points — Light Green</h2>
+{{#if weeklyPoints.rows}}
+<div class="card"><div class="card-body p-0">
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead><tr>
+        <th>Athlete</th>
+        {{#each weeklyPoints.columns}}<th>{{#if url}}<a href="{{url}}">{{label}}</a>{{else}}{{label}}{{/if}}</th>{{/each}}
+        <th>Total</th>
+      </tr></thead>
+      <tbody>
+        {{#each weeklyPoints.rows}}
+        <tr>
+          <td>{{athleteName}}</td>
+          {{#each pointsByPeriod}}<td>{{this}}</td>{{/each}}
+          <td><strong>{{total}}</strong></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{{else}}
+<p class="text-muted">No points recorded this year yet.</p>
+{{/if}}
+<details class="mb-3">
+  <summary>Where the points came from</summary>
+  <div class="row g-3 mt-1">
+    {{#each weeklyBreakdown}}
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">{{title}}{{#if note}} <span class="text-muted fw-normal">({{note}})</span>{{/if}}</div>
+        <div class="card-body p-0">
+          <table class="table mb-0">
+            <thead><tr><th>Athlete</th><th>Points</th></tr></thead>
+            <tbody>{{#each rows}}<tr><td>{{athleteName}}</td><td>{{value}}</td></tr>{{/each}}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+</details>
 
 <h2 class="mb-3"><i class="bi bi-bar-chart me-2"></i>Details</h2>
 {{#with summary}}
 <div class="row g-3">
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Distance</div>
+      <div class="card-header">{{#with (jerseyDot 'distance')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Distance</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -92,7 +140,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Elevation</div>
+      <div class="card-header">{{#with (jerseyDot 'elevation')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Elevation</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -143,7 +191,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Active Day Count</div>
+      <div class="card-header">{{#with (jerseyDot 'activeDayCount')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Active Day Count</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -160,7 +208,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Eddington Number</div>
+      <div class="card-header">{{#with (jerseyDot 'eddingtonNumber')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Eddington Number</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -177,7 +225,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Average Speed</div>
+      <div class="card-header">{{#with (jerseyDot 'averageSpeed')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Average Speed</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -194,7 +242,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Longest Ride</div>
+      <div class="card-header">{{#with (jerseyDot 'longestRide')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Longest Ride</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -211,7 +259,7 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Fastest Ride</div>
+      <div class="card-header">{{#with (jerseyDot 'fastestRide')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Fastest Ride</div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
