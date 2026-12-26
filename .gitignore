@@ -6,3 +6,4 @@ data/strava_config
 node_modules
 npm-debug.log
 .update-state/
+.superpowers/
