@@ -3,7 +3,7 @@ import { SlimAthlete } from '../strava.js';
 import { AthleteSummary, createAthleteSummaryId } from './athlete-summary.js';
 import { PeriodSummary as AthletePeriodSummary } from './period-summary.js';
 import { addAthlete, create, createYearContainer, createYearContainerId, PeriodSummary } from './summary.js';
-import { buildMonthlyPointsGrid, buildWeeklyPointsGrid, pointsWonInPeriod, SCORING_METRICS } from './points.js';
+import { buildMonthlyPointsGrid, buildPointsBreakdownCards, buildWeeklyPointsGrid, pointsWonInPeriod, SCORING_METRICS } from './points.js';
 
 const leaderboardCode = 'myCode';
 
@@ -217,4 +217,22 @@ test('empty year container: full columns, no links, no rows', () => {
   expect(grid.columns).toHaveLength(52); // 2025 has 52 ISO weeks
   expect(grid.columns.every(column => column.url === undefined)).toBe(true);
   expect(grid.rows).toEqual([]);
+});
+
+test('breakdown cards: order, notes and rows', () => {
+  const cards = buildPointsBreakdownCards(year.points.month);
+  expect(cards.map(card => card.title)).toEqual([
+    'Total', 'Distance', 'Elevation', 'Active Day Count', 'Average Speed',
+    'Longest Ride', 'Fastest Ride', 'Moving Time', 'Activity Count', 'Eddington Number',
+  ]);
+  expect(cards.slice(7).map(card => card.note)).toEqual(
+    ['excluded from total', 'excluded from total', 'excluded from total']);
+  expect(cards[0].rows).toEqual([
+    { athleteName: 'Alice Smith', value: 7 },
+    { athleteName: 'Bob Brown', value: 5 },
+  ]);
+  expect(cards[1].rows).toEqual([ // Distance: each won it once
+    { athleteName: 'Alice Smith', value: 1 },
+    { athleteName: 'Bob Brown', value: 1 },
+  ]);
 });

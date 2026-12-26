@@ -1,5 +1,5 @@
 import { format, getISOWeek } from 'date-fns';
-import { PeriodContainer, PeriodPoints, PeriodSummary, YearContainer } from './summary.js';
+import { AthleteScore, PeriodContainer, PeriodPoints, PeriodSummary, YearContainer } from './summary.js';
 
 export const SCORING_METRICS = ['distance', 'elevation', 'activeDayCount', 'averageSpeed', 'longestRide', 'fastestRide'] as const;
 export type ScoringMetric = typeof SCORING_METRICS[number];
@@ -121,4 +121,35 @@ export function buildWeeklyPointsGrid(yearContainer: YearContainer): PointsGrid 
     week => `W${week}`,
     week => `./${year}/week/${week}`,
   );
+}
+
+export interface PointsBreakdownCardRow {
+  athleteName: string,
+  value: number,
+}
+
+export interface PointsBreakdownCard {
+  title: string,
+  note?: string,
+  rows: PointsBreakdownCardRow[],
+}
+
+const NON_SCORING_METRICS = ['movingTime', 'activityCount', 'eddingtonNumber'] as const;
+
+export function buildPointsBreakdownCards(points: PeriodPoints): PointsBreakdownCard[] {
+  const rowsFor = (scores: AthleteScore[]): PointsBreakdownCardRow[] =>
+    scores.map(score => ({ athleteName: score.athlete.name, value: score.value }));
+
+  return [
+    { title: 'Total', rows: rowsFor(points.total) },
+    ...SCORING_METRICS.map(metric => ({
+      title: METRIC_LABELS[metric],
+      rows: rowsFor(points[metric]),
+    })),
+    ...NON_SCORING_METRICS.map(metric => ({
+      title: METRIC_LABELS[metric],
+      note: 'excluded from total',
+      rows: rowsFor(points[metric]),
+    })),
+  ];
 }
