@@ -4,6 +4,7 @@ import { PeriodSummary, YearPoints, createPeriodContainer, createYearContainer, 
 import { buildJerseyLeaders, JerseyLeaderRow } from "./jerseys.js";
 import { buildMonthlyPointsGrid, buildPointsBreakdownCards, buildWeeklyPointsGrid, METRIC_LABELS, PointsBreakdownCard, PointsGrid, pointsWonInPeriod, SCORING_METRICS } from "./points.js";
 import { addWeeks, format, isThisISOWeek, setISOWeek } from 'date-fns';
+import { buildChartsData, chartsDataAsJson } from './chart.js';
 
 const firestore = createFirestore();
 const leaderboardPersist = createLeaderboardPersist(firestore);
@@ -21,6 +22,7 @@ interface YearView {
   jerseyLeaders: JerseyLeaderRow[];
   next: number | undefined;
   previous: number | undefined;
+  chartsJson: string;
 }
 
 export async function getLatestYearId(): Promise<number> {
@@ -47,6 +49,7 @@ export async function getYearView(leaderboardCode: string, year: number): Promis
     jerseyLeaders: buildJerseyLeaders(yearContainer),
     next: isActive ? undefined : year + 1,
     previous: year - 1,
+    chartsJson: chartsDataAsJson(buildChartsData(yearContainer)),
   }
 }
 

@@ -228,7 +228,7 @@ app.get('/leaderboard/:code/year/:year', function(req, res) {
   console.log(`Displaying details for year ${year}`);
 
   getYearView(req.params.code, year)
-    .then(yearView => res.render('year.handlebars', { ...yearView, title: `Leaderboard: ${yearView.displayName}`, showLogout: true }))
+    .then(yearView => res.render('year.handlebars', { ...yearView, title: `Leaderboard: ${yearView.displayName}`, showLogout: true, charts: true }))
     .catch((err) => sendError(res, err));
 });
 

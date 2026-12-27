@@ -74,7 +74,10 @@
   </div>
 </details>
 
-<h2 id="weekly-points" class="mb-3"><i class="bi bi-calendar-week me-2"></i>Weekly Points — Light Green</h2>
+<div class="d-flex align-items-center mb-3">
+  <h2 id="weekly-points" class="mb-0 me-auto"><i class="bi bi-calendar-week me-2"></i>Weekly Points — Light Green</h2>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-chart="totalPoints" data-bs-toggle="modal" data-bs-target="#chartModal" title="Cumulative points over the season" aria-label="Show cumulative points chart"><i class="bi bi-graph-up"></i></button>
+</div>
 {{#if weeklyPoints.rows}}
 <div class="card"><div class="card-body p-0">
   <div class="table-responsive">
@@ -123,7 +126,10 @@
 <div class="row g-3">
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">{{#with (jerseyDot 'distance')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Distance</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{#with (jerseyDot 'distance')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Distance</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-chart="distance" data-bs-toggle="modal" data-bs-target="#chartModal" title="Distance over the season" aria-label="Show distance chart"><i class="bi bi-graph-up"></i></button>
+      </div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -140,7 +146,10 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">{{#with (jerseyDot 'elevation')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Elevation</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{#with (jerseyDot 'elevation')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Elevation</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-chart="elevation" data-bs-toggle="modal" data-bs-target="#chartModal" title="Elevation over the season" aria-label="Show elevation chart"><i class="bi bi-graph-up"></i></button>
+      </div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -157,7 +166,10 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Moving Time</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Moving Time</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-chart="movingTime" data-bs-toggle="modal" data-bs-target="#chartModal" title="Moving Time over the season" aria-label="Show moving time chart"><i class="bi bi-graph-up"></i></button>
+      </div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -174,7 +186,10 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">Activity Count</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Activity Count</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-chart="activityCount" data-bs-toggle="modal" data-bs-target="#chartModal" title="Activity Count over the season" aria-label="Show activity count chart"><i class="bi bi-graph-up"></i></button>
+      </div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -191,7 +206,10 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">{{#with (jerseyDot 'activeDayCount')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Active Day Count</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{#with (jerseyDot 'activeDayCount')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Active Day Count</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-chart="activeDayCount" data-bs-toggle="modal" data-bs-target="#chartModal" title="Active Day Count over the season" aria-label="Show active day count chart"><i class="bi bi-graph-up"></i></button>
+      </div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -225,7 +243,10 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">{{#with (jerseyDot 'averageSpeed')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Average Speed</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{#with (jerseyDot 'averageSpeed')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Average Speed</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-chart="averageSpeed" data-bs-toggle="modal" data-bs-target="#chartModal" title="Average Speed over the season" aria-label="Show average speed chart"><i class="bi bi-graph-up"></i></button>
+      </div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -242,7 +263,10 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">{{#with (jerseyDot 'longestRide')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Longest Ride</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{#with (jerseyDot 'longestRide')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Longest Ride</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-chart="longestRide" data-bs-toggle="modal" data-bs-target="#chartModal" title="Longest Ride over the season" aria-label="Show longest ride chart"><i class="bi bi-graph-up"></i></button>
+      </div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -259,7 +283,10 @@
   </div>
   <div class="col-md-4">
     <div class="card">
-      <div class="card-header">{{#with (jerseyDot 'fastestRide')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Fastest Ride</div>
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>{{#with (jerseyDot 'fastestRide')}}<span class="jersey-dot" style="background:{{color}}{{#if borderColor}};border-color:{{borderColor}}{{/if}}"></span>{{/with}}Fastest Ride</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1" data-chart="fastestRide" data-bs-toggle="modal" data-bs-target="#chartModal" title="Fastest Ride over the season" aria-label="Show fastest ride chart"><i class="bi bi-graph-up"></i></button>
+      </div>
       <div class="card-body p-0">
         <table class="table mb-0">
           <thead>
@@ -281,3 +308,18 @@
   {{#if previous}}<a href="./{{previous}}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chevron-left"></i> Previous</a>{{/if}}
   {{#if next}}<a href="./{{next}}" class="btn btn-outline-secondary btn-sm">Next <i class="bi bi-chevron-right"></i></a>{{/if}}
 </div>
+
+<div class="modal fade" id="chartModal" tabindex="-1" aria-labelledby="chartModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="chartModalTitle"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div style="height: 420px;"><canvas id="chartCanvas"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script id="chart-data" type="application/json">{{{chartsJson}}}</script>
