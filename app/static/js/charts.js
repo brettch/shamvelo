@@ -5,9 +5,11 @@
   }
   const data = JSON.parse(dataElement.textContent);
   const chartsByMetric = new Map(data.charts.map(chart => [chart.metric, chart]));
+  // Categorical palette (d3 category10 / matplotlib tab10): strong separation
+  // between neighbours — one purple, one red, pink at a clearly different lightness.
   const palette = [
-    '#0d6efd', '#6610f2', '#6f42c1', '#d63384', '#dc3545',
-    '#fd7e14', '#ffc107', '#198754', '#20c997', '#0dcaf0',
+    '#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd',
+    '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf',
   ];
 
   let activeMetric = null;
