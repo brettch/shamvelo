@@ -67,4 +67,13 @@
       },
     });
   });
+
+  // Clear the canvas when the modal closes, so reopening a chart never shows
+  // the previous chart during the fade transition.
+  document.getElementById('chartModal').addEventListener('hidden.bs.modal', () => {
+    if (chart) {
+      chart.destroy();
+      chart = null;
+    }
+  });
 })();
