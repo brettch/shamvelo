@@ -63,7 +63,9 @@ New module `app/src/leaderboard/chart.ts`:
     the athlete first has moving time (avoids division by zero).
   - Longest ride / fastest ride: running max, rendered as stepped lines
     ("best so far" — shows when a record fell).
-  - Total points: sum of `points.week[week].total` per athlete.
+  - Total points: cumulative sum of per-week points won (`pointsWonInPeriod`
+    applied to each week's summary) — the same numbers as the Weekly Points
+    grid. (`points.week.total` holds the year aggregate, not per-week values.)
 - Athlete set: athletes appearing in the year's weekly summaries (and the
   year summary); every series covers the full week range so all lines share
   the x-axis.
