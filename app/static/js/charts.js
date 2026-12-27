@@ -41,6 +41,7 @@
         datasets: definition.series.map((series, index) => ({
           label: series.athleteName,
           data: series.values,
+          weeklyData: series.weeklyValues,
           borderColor: palette[index % palette.length],
           backgroundColor: palette[index % palette.length],
           stepped: definition.stepped,
@@ -60,7 +61,15 @@
         plugins: {
           tooltip: {
             callbacks: {
-              label: context => `${context.dataset.label}: ${context.parsed.y} ${definition.unit}`,
+              label: context => {
+                // Sum-metric charts also carry the week's increment, showing
+                // how much that week changed the result.
+                const weekly = context.dataset.weeklyData?.[context.dataIndex];
+                if (weekly === undefined || weekly === null) {
+                  return `${context.dataset.label}: ${context.parsed.y} ${definition.unit}`;
+                }
+                return `${context.dataset.label}: +${weekly} ${definition.unit} this week (${context.parsed.y} ${definition.unit} total)`;
+              },
             },
           },
         },

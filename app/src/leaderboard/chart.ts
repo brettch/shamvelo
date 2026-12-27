@@ -6,6 +6,9 @@ export interface ChartSeries {
   athleteId: number,
   athleteName: string,
   values: (number | null)[],
+  // Per-week increments for sum metrics (zero for weeks with no rides);
+  // absent for speed and record charts. Powers the "this week" tooltip line.
+  weeklyValues?: number[],
 }
 
 export interface ChartDefinition {
@@ -62,9 +65,24 @@ interface ChartAthlete {
   athleteName: string,
 }
 
+interface WeekIncrements {
+  sumIncrements: Record<SumMetric, Map<number, number>>,
+  pointIncrements: Map<number, number>,
+}
+
 interface BuildingSeries {
   metric: ChartMetric,
+  weekly: 'sum' | 'points' | undefined,
   series: ChartSeries,
+}
+
+// Sum metrics (plus total points) carry per-week increments for the tooltip;
+// speed and record charts do not.
+function weeklyIncrementKind(metric: ChartMetric): 'sum' | 'points' | undefined {
+  if (metric === 'totalPoints') {
+    return 'points';
+  }
+  return (SUM_METRICS as readonly string[]).includes(metric) ? 'sum' : undefined;
 }
 
 export function buildChartsData(yearContainer: YearContainer): ChartsData {
@@ -79,17 +97,29 @@ export function buildChartsData(yearContainer: YearContainer): ChartsData {
   // each as the raw accumulators advance.
   const building: BuildingSeries[] = [];
   for (const { metric } of CHART_METRICS) {
+    const weekly = weeklyIncrementKind(metric);
     for (const { athleteId, athleteName } of athletes) {
-      building.push({ metric, series: { athleteId, athleteName, values: [] } });
+      const series: ChartSeries = { athleteId, athleteName, values: [] };
+      if (weekly) {
+        series.weeklyValues = [];
+      }
+      building.push({ metric, weekly, series });
     }
   }
 
   for (let week = 1; week <= weekCount; week++) {
     const summary = yearContainer.week[week]?.summary ?? createPeriodContainer().summary;
-    accumulateWeek(totals, summary);
+    const increments = accumulateWeek(totals, summary);
 
-    for (const { metric, series } of building) {
+    for (const { metric, weekly, series } of building) {
       series.values.push(emitValue(metric, totals, series.athleteId));
+      if (weekly && series.weeklyValues) {
+        const rawIncrement = weekly === 'points'
+          ? (increments.pointIncrements.get(series.athleteId) ?? 0)
+          // weekly === 'sum' means the metric is one of SUM_METRICS.
+          : (increments.sumIncrements[metric as SumMetric].get(series.athleteId) ?? 0);
+        series.weeklyValues.push(convert(metric, rawIncrement));
+      }
     }
   }
 
@@ -145,11 +175,24 @@ function createRawTotals(): RawTotals {
   };
 }
 
-function accumulateWeek(totals: RawTotals, summary: PeriodSummary): void {
+function accumulateWeek(totals: RawTotals, summary: PeriodSummary): WeekIncrements {
+  const increments: WeekIncrements = {
+    sumIncrements: {
+      distance: new Map(),
+      elevation: new Map(),
+      movingTime: new Map(),
+      activityCount: new Map(),
+      activeDayCount: new Map(),
+    },
+    pointIncrements: new Map(),
+  };
+
   for (const metric of SUM_METRICS) {
     const weekTotals = totals.sumTotals[metric];
+    const weekIncrements = increments.sumIncrements[metric];
     for (const score of summary[metric]) {
       weekTotals.set(score.athlete.id, (weekTotals.get(score.athlete.id) ?? 0) + score.value);
+      weekIncrements.set(score.athlete.id, (weekIncrements.get(score.athlete.id) ?? 0) + score.value);
     }
   }
 
@@ -172,7 +215,10 @@ function accumulateWeek(totals: RawTotals, summary: PeriodSummary): void {
 
   for (const won of pointsWonInPeriod(summary)) {
     totals.pointTotals.set(won.athleteId, (totals.pointTotals.get(won.athleteId) ?? 0) + won.points);
+    increments.pointIncrements.set(won.athleteId, (increments.pointIncrements.get(won.athleteId) ?? 0) + won.points);
   }
+
+  return increments;
 }
 
 function emitValue(metric: ChartMetric, totals: RawTotals, athleteId: number): number | null {

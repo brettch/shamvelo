@@ -211,6 +211,32 @@ test('total points accumulate the weekly category wins', () => {
   expect(seriesFor(data, 'totalPoints', 'Carol Clark').values.slice(0, 3)).toEqual([0, 0, 0]);
 });
 
+test('sum metrics also emit per-week increments for the tooltip', () => {
+  const data = buildChartsData(year);
+
+  expect(seriesFor(data, 'distance', 'Alice Smith').weeklyValues?.slice(0, 3)).toEqual([30.0, 24.0, 0]);
+  expect(seriesFor(data, 'distance', 'Bob Brown').weeklyValues?.slice(0, 3)).toEqual([20.0, 25.0, 0]);
+  // Carol joins in week 2: a week with no rides increments by zero.
+  expect(seriesFor(data, 'distance', 'Carol Clark').weeklyValues?.slice(0, 3)).toEqual([0, 10.0, 0]);
+
+  expect(seriesFor(data, 'elevation', 'Alice Smith').weeklyValues?.slice(0, 3)).toEqual([2000, 1500, 0]);
+  expect(seriesFor(data, 'movingTime', 'Alice Smith').weeklyValues?.slice(0, 3)).toEqual([1.0, 1.11, 0]);
+  expect(seriesFor(data, 'movingTime', 'Carol Clark').weeklyValues?.slice(0, 3)).toEqual([0, 0.56, 0]);
+  expect(seriesFor(data, 'activityCount', 'Alice Smith').weeklyValues?.slice(0, 3)).toEqual([2, 3, 0]);
+  expect(seriesFor(data, 'activeDayCount', 'Alice Smith').weeklyValues?.slice(0, 3)).toEqual([2, 2, 0]);
+
+  expect(seriesFor(data, 'totalPoints', 'Alice Smith').weeklyValues?.slice(0, 3)).toEqual([4, 3, 0]);
+  expect(seriesFor(data, 'totalPoints', 'Bob Brown').weeklyValues?.slice(0, 3)).toEqual([2, 3, 0]);
+  expect(seriesFor(data, 'totalPoints', 'Carol Clark').weeklyValues?.slice(0, 3)).toEqual([0, 0, 0]);
+});
+
+test('speed and record charts do not emit weekly values', () => {
+  const data = buildChartsData(year);
+  expect(seriesFor(data, 'averageSpeed', 'Alice Smith').weeklyValues).toBeUndefined();
+  expect(seriesFor(data, 'longestRide', 'Alice Smith').weeklyValues).toBeUndefined();
+  expect(seriesFor(data, 'fastestRide', 'Bob Brown').weeklyValues).toBeUndefined();
+});
+
 test('athletes are the union across weeks, sorted by name', () => {
   const data = buildChartsData(year);
   const expected = ['Alice Smith', 'Bob Brown', 'Carol Clark'];
