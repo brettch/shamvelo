@@ -9,6 +9,8 @@ export default tseslint.config(
       'dist',
       'eslint.config.js',
       'jest.config.js',
+      // Plain browser JS, not part of the TypeScript project.
+      'static/js',
       'src/strava',
     ],
   },
