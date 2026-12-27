@@ -11,6 +11,12 @@
     '#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd',
     '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf',
   ];
+  // Tooltip nouns where the unit word reads awkwardly as prose (the y-axis
+  // title keeps the unit).
+  const metricNouns = {
+    activityCount: 'activities',
+    activeDayCount: 'active days',
+  };
 
   let activeMetric = null;
   let chart = null;
@@ -64,11 +70,12 @@
               label: context => {
                 // Sum-metric charts also carry the week's increment, showing
                 // how much that week changed the result.
+                const noun = metricNouns[definition.metric] ?? definition.unit;
                 const weekly = context.dataset.weeklyData?.[context.dataIndex];
                 if (weekly === undefined || weekly === null) {
-                  return `${context.dataset.label}: ${context.parsed.y} ${definition.unit}`;
+                  return `${context.dataset.label}: ${context.parsed.y} ${noun}`;
                 }
-                return `${context.dataset.label}: +${weekly} ${definition.unit} this week (${context.parsed.y} ${definition.unit} total)`;
+                return `${context.dataset.label}: +${weekly} ${noun} this week (${context.parsed.y} ${noun} total)`;
               },
             },
           },
